@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Reserva - Velasquez & Dalí</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * { font-family: 'Segoe UI', Arial, sans-serif !important; }
+
+        .cards-salas {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 5px;
+            scrollbar-width: thin;
+        }
+
+        .card-sala {
+            min-width: 110px;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.3s;
+            background: white;
+            color: #333;
+            flex-shrink: 0;
+        }
+
+        .card-sala h4 {
+            margin: 0;
+            font-size: 13px;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-sala small {
+            font-size: 10px;
+            color: #777;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .card-sala.selected {
+            border-color: var(--primary-gold);
+            background: #fffdf0;
+            transform: translateY(-2px);
+        }
+
+        .form-control {
+            height: 50px;
+            box-sizing: border-box;
+        }
+
+        .lista-container {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        #selectMorador {
+            height: 45px;
+            font-size: 14px !important;
+            max-height: 200px;
+        }
+
+        .row-horarios {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            justify-content: flex-start;
+        }
+
+        .col-horario {
+            width: 120px;
+        }
+
+        .col-horario label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .col-horario .form-control {
+            height: 40px;
+            padding: 5px 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" style="max-width: 600px;">
+        <h2>Agendar Espaço</h2>
+        <form id="formReserva">
+            <div class="mb-3">
+                <label class="form-label">1. Escolha o Morador (Ativo)</label>
+                <select id="selectMorador" class="form-control" required>
+                    <option value="" disabled selected>Selecione um morador...</option>
+                </select>
+            </div>
+
+            <label class="form-label" style="margin-top:20px;">2. Selecione o Espaço</label>
+            <div class="cards-salas" id="listaSalas"></div>
+            <input type="hidden" id="salaSelecionada" required>
+
+            <div style="margin-top:20px;">
+                <label class="form-label">3. Data da Reserva</label>
+                <input type="date" id="data_reserva" class="form-control" style="max-width: 255px;" required>
+            </div>
+
+            <div class="row-horarios">
+                <div class="col-horario">
+                    <label>Início</label>
+                    <input type="time" id="hora_inicio" class="form-control" min="08:00" max="21:30" step="1800" list="horarios-permitidos" required>
+                </div>
+                <div class="col-horario">
+                    <label>Fim</label>
+                    <input type="time" id="hora_fim" class="form-control" min="08:30" max="22:00" step="1800" list="horarios-permitidos" required>
+                </div>
+            </div>
+
+            <datalist id="horarios-permitidos">
+                <option value="08:00">
+                <option value="08:30">
+                <option value="09:00">
+                <option value="09:30">
+                <option value="10:00">
+                <option value="10:30">
+                <option value="11:00">
+                <option value="11:30">
+                <option value="12:00">
+                <option value="12:30">
+                <option value="13:00">
+                <option value="13:30">
+                <option value="14:00">
+                <option value="14:30">
+                <option value="15:00">
+                <option value="15:30">
+                <option value="16:00">
+                <option value="16:30">
+                <option value="17:00">
+                <option value="17:30">
+                <option value="18:00">
+                <option value="18:30">
+                <option value="19:00">
+                <option value="19:30">
+                <option value="20:00">
+                <option value="20:30">
+                <option value="21:00">
+                <option value="21:30">
+                <option value="22:00">
+            </datalist>
+
+            <div class="acoes-form">
+                <button type="submit" class="btn-menu">Confirmar Reserva</button>
+                <button type="button" onclick="location.href='index.html'" class="btn-voltar">Voltar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="container lista-container" id="lista-reservas-section" style="display: none;">
+        <h2 style="color: var(--primary-gold); font-size: 1.5rem;">Reservas Existentes</h2>
+        <p id="infoFiltro" style="font-size: 0.9rem; color: #666; margin-bottom: 15px;"></p>
+
+        <div class="tabela-scroll-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Morador</th>
+                        <th>Horário</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabelaReservas">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let salaIdSelecionada = null;
+        let nomeSalaSelecionada = "";
+
+        async function carregarDados() {
+            try {
+                const res = await fetch('http://localhost:3000/dados-reserva');
+                const { moradores, salas } = await res.json();
+                const selectM = document.getElementById('selectMorador');
+                moradores.forEach(m => {
+                    const option = document.createElement('option');
+                    option.value = m.id;
+                    option.textContent = `[${m.bloco}-${m.numero_apartamento}] ${m.nome.toUpperCase()}`;
+                    selectM.appendChild(option);
+                });
+                const listaS = document.getElementById('listaSalas');
+                listaS.innerHTML = ''; 
+                salas.forEach(s => {
+                    const card = document.createElement('div');
+                    card.className = 'card-sala';
+                    card.innerHTML = `<h4>${s.nome_salao}</h4><small>Capacidade: ${s.cap_salao}</small>`;
+                    card.onclick = () => selecionarSala(s.id, s.nome_salao, card);
+                    listaS.appendChild(card);
+                });
+            } catch (err) { console.error("Erro ao carregar dados:", err); }
+        }
+
+        function selecionarSala(id, nome, elemento) {
+            document.querySelectorAll('.card-sala').forEach(c => c.classList.remove('selected'));
+            elemento.classList.add('selected');
+            salaIdSelecionada = id;
+            nomeSalaSelecionada = nome;
+            document.getElementById('salaSelecionada').value = id;
+            atualizarListaReservas();
+        }
+
+        async function atualizarListaReservas() {
+            const data = document.getElementById('data_reserva').value;
+            const sala = salaIdSelecionada;
+            if (!data || !sala) return;
+            const section = document.getElementById('lista-reservas-section');
+            const corpoTabela = document.getElementById('corpoTabelaReservas');
+            const infoFiltro = document.getElementById('infoFiltro');
+            try {
+                const res = await fetch(`http://localhost:3000/reservas-por-dia?data=${data}&id_sala=${sala}`);
+                const reservas = await res.json();
+                corpoTabela.innerHTML = '';
+                infoFiltro.innerText = `Mostrando reservas para: ${nomeSalaSelecionada} em ${data.split('-').reverse().join('/')}`;
+                if (reservas && reservas.length > 0) {
+                    section.style.display = 'block';
+                    reservas.forEach(reserva => {
+                        corpoTabela.innerHTML += `
+                            <tr>
+                                <td>${reserva.nome_morador}</td>
+                                <td>${reserva.hora_inicio.substring(0, 5)} até ${reserva.hora_fim.substring(0, 5)}</td>
+                                <td class="text-center">
+                                    <button class="btn-excluir-mini" onclick="excluirReserva(${reserva.id})">Excluir</button>
+                                </td>
+                            </tr>`;
+                    });
+                } else {
+                    section.style.display = 'none';
+                }
+            } catch (err) { console.error("Erro ao listar:", err); }
+        }
+
+        async function excluirReserva(id) {
+            if (!confirm("Deseja realmente cancelar esta reserva?")) return;
+            try {
+                const res = await fetch(`http://localhost:3000/reservas/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    alert("Reserva cancelada com sucesso!");
+                    atualizarListaReservas();
+                }
+            } catch (err) { alert("Erro ao excluir."); }
+        }
+
+        document.getElementById('formReserva').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const hInicio = document.getElementById('hora_inicio').value;
+            const hFim = document.getElementById('hora_fim').value;
+
+            // Validação de intervalo permitido (08:00 às 22:00)
+            if (hInicio < "08:00" || hFim > "22:00") {
+                return alert("❌ O horário de funcionamento é das 08:00 às 22:00.");
+            }
+
+            // Validação de Meia Hora (Minutos devem ser 00 ou 30)
+            const validarMinutos = (h) => h.split(':')[1] === "00" || h.split(':')[1] === "30";
+            if (!validarMinutos(hInicio) || !validarMinutos(hFim)) {
+                return alert("❌ Por favor, utilize apenas intervalos de 30 minutos (Ex: 09:00 ou 09:30).");
+            }
+
+            if (hInicio >= hFim) {
+                return alert("❌ O horário de término deve ser após o horário de início.");
+            }
+
+            if (!salaIdSelecionada) return alert("Selecione um espaço!");
+
+            const dados = {
+                id_morador: document.getElementById('selectMorador').value,
+                id_sala: salaIdSelecionada,
+                data_reserva: document.getElementById('data_reserva').value,
+                hora_inicio: hInicio,
+                hora_fim: hFim
+            };
+
+            try {
+                const res = await fetch('http://localhost:3000/reservas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+                const result = await res.json();
+                if (res.ok) {
+                    alert("✅ Reserva confirmada!");
+                    atualizarListaReservas();
+                    document.getElementById('hora_inicio').value = '';
+                    document.getElementById('hora_fim').value = '';
+                } else {
+                    alert("❌ " + result.erro);
+                }
+            } catch (err) { alert("Erro ao conectar."); }
+        };
+
+        document.getElementById('data_reserva').addEventListener('change', atualizarListaReservas);
+        window.onload = carregarDados;
+    </script>
+</body>
+</html>

@@ -17,7 +17,7 @@ const pool = new Pool({
     port: 5432,
 });
 
-// Testar conexão inicial
+// Testa conexão inicial
 pool.connect((err, client, release) => {
     if (err) {
         return console.error('Erro ao conectar ao banco:', err.stack);
@@ -30,9 +30,6 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// ==========================================
-// ROTAS DE MORADORES (Sua implementação)
-// ==========================================
 
 app.post('/moradores', async (req, res) => {
     const { bloco, numero_apartamento, nome, cpf, telefone, email, proprietario, ativo } = req.body;
@@ -86,15 +83,11 @@ app.delete('/moradores/:id', async (req, res) => {
     }
 });
 
-// ==========================================
-// ROTAS DE SALAS E BLOQUEIOS (Nova Implementação)
-// ==========================================
-
-// 1. Cadastrar Sala (Com transação para o histórico)
+// Cadastrar Sala
 app.post('/salas', async (req, res) => {
     let { cod_salao, nome_salao, cap_salao, bloq_salao, mot_bloq, resp_bloq } = req.body;
 
-   cod_salao = cod_salao.trim().toUpperCase();
+    cod_salao = cod_salao.trim().toUpperCase();
 
     const client = await pool.connect();
 
@@ -135,7 +128,7 @@ app.post('/salas', async (req, res) => {
     }
 });
 
-// 2. Listar Salas (Trazendo o status atual)
+// Lista Salas
 app.get('/salas', async (req, res) => {
     try {
         const resultado = await pool.query('SELECT * FROM salas ORDER BY nome_salao ASC');
@@ -156,7 +149,53 @@ app.get('/salas/verificar/:codigo', async (req, res) => {
     }
 });
 
-// 3. Desbloquear Sala (Finaliza registro no histórico e atualiza flag na sala)
+// Busca moradores ativos e salas liberadas
+app.get('/dados-reserva', async (req, res) => {
+    try {
+        // const moradores = await pool.query('SELECT id, nome, bloco, numero_apartamento FROM moradores WHERE ativo = true ORDER BY nome');
+        const moradores = await pool.query(`SELECT id, nome, bloco, numero_apartamento FROM moradores WHERE ativo = true ORDER BY bloco ASC, numero_apartamento ASC`);
+
+        const salas = await pool.query('SELECT id, nome_salao, cap_salao FROM salas WHERE bloq_salao = false ORDER BY nome_salao');
+        res.json({ moradores: moradores.rows, salas: salas.rows });
+    } catch (err) {
+        res.status(500).json({ erro: 'Erro ao carregar dados' });
+    }
+});
+
+app.post('/reservas', async (req, res) => {
+    const { id_morador, id_sala, data_reserva, hora_inicio, hora_fim } = req.body;
+
+    try {
+        // Verifica sala ocupada
+        const conflito = await pool.query(
+            `SELECT * FROM reservas 
+             WHERE id_sala = $1 AND data_reserva = $2 
+             AND (
+                (hora_inicio <= $3 AND hora_fim > $3) OR 
+                (hora_inicio < $4 AND hora_fim >= $4) OR
+                ($3 <= hora_inicio AND $4 >= hora_fim)
+             )`, [id_sala, data_reserva, hora_inicio, hora_fim]
+        );
+
+        if (conflito.rows.length > 0) {
+            return res.status(400).json({ erro: 'Este espaço já está reservado neste horário.' });
+        }
+
+        // Grava reserva
+        await pool.query(
+            'INSERT INTO reservas (id_morador, id_sala, data_reserva, hora_inicio, hora_fim) VALUES ($1, $2, $3, $4, $5)',
+            [id_morador, id_sala, data_reserva, hora_inicio, hora_fim]
+        );
+
+        res.status(201).json({ mensagem: 'Reserva confirmada com sucesso!' });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ erro: 'Erro ao processar reserva.' });
+    }
+});
+
+
+// Desbloqueia Sala 
 app.put('/salas/desbloquear/:id', async (req, res) => {
     const { id } = req.params;
     const { resp_liberacao, data_liberacao } = req.body;
@@ -173,7 +212,7 @@ app.put('/salas/desbloquear/:id', async (req, res) => {
             [data_liberacao, resp_liberacao, id]
         );
 
-        // Atualiza a flag na tabela principal (salas)
+        // Atualiza a flag na tabela principal
         await client.query('UPDATE salas SET bloq_salao = FALSE WHERE id = $1', [id]);
 
         await client.query('COMMIT');
@@ -187,7 +226,7 @@ app.put('/salas/desbloquear/:id', async (req, res) => {
     }
 });
 
-// 4. Excluir Sala
+// Exclui Sala
 app.delete('/salas/:id', async (req, res) => {
     const { id } = req.params;
     try {
@@ -199,7 +238,7 @@ app.delete('/salas/:id', async (req, res) => {
     }
 });
 
-// ATUALIZAR/EDITAR SALA (Permite bloqueio de salas já existentes)
+// ATUALIZA SALA
 app.put('/salas/:id', async (req, res) => {
 
     let { cod_salao, nome_salao, cap_salao, bloq_salao, mot_bloq, resp_bloq } = req.body;
@@ -211,17 +250,17 @@ app.put('/salas/:id', async (req, res) => {
     try {
         await client.query('BEGIN');
 
-        // 1. Verificar o status atual da sala antes de atualizar
+        // Verifica o status atual da sala antes de atualizar
         const salaAtual = await client.query('SELECT bloq_salao FROM salas WHERE id = $1', [id]);
         const estavaBloqueada = salaAtual.rows[0].bloq_salao;
 
-        // 2. Atualizar os dados básicos da sala
+        // Atualiza dados da sala
         await client.query(
             `UPDATE salas SET cod_salao=$1, nome_salao=$2, cap_salao=$3, bloq_salao=$4 WHERE id=$5`,
             [cod_salao, nome_salao, cap_salao, bloq_salao, id]
         );
 
-        // 3. Lógica de Histórico: Se NÃO estava bloqueada e AGORA está, cria o registro
+        
         if (!estavaBloqueada && bloq_salao === true) {
             await client.query(
                 `INSERT INTO bloqueio_salas (id_sala, motivo_bloqueio, responsavel_bloqueio) 
@@ -240,6 +279,75 @@ app.put('/salas/:id', async (req, res) => {
         client.release();
     }
 });
+
+
+// Busca reserva
+app.get('/reservas-por-dia', async (req, res) => {
+    const { data, id_sala } = req.query;
+
+    try {
+        const sql = `
+            SELECT r.id, r.hora_inicio, r.hora_fim, m.nome as nome_morador 
+            FROM reservas r
+            JOIN moradores m ON r.id_morador = m.id
+            WHERE r.data_reserva = $1 AND r.id_sala = $2
+            ORDER BY r.hora_inicio ASC
+        `;
+        const resultado = await pool.query(sql, [data, id_sala]);
+        res.json(resultado.rows);
+    } catch (err) {
+        console.error('Erro ao buscar reservas do dia:', err);
+        res.status(500).json({ erro: 'Erro ao buscar reservas.' });
+    }
+});
+
+// Deleta reserva
+app.delete('/reservas/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        await pool.query('DELETE FROM reservas WHERE id = $1', [id]);
+        res.json({ mensagem: 'Reserva cancelada com sucesso!' });
+    } catch (err) {
+        console.error('Erro ao excluir reserva:', err);
+        res.status(500).json({ erro: 'Erro ao excluir reserva.' });
+    }
+});
+
+// Rota para o Calendário
+app.get('/reservas-calendario', async (req, res) => {
+    try {
+        const sql = `
+            SELECT r.data_reserva, r.hora_inicio, r.hora_fim, m.nome as morador, s.nome_salao as espaco
+            FROM reservas r
+            JOIN moradores m ON r.id_morador = m.id
+            JOIN salas s ON r.id_sala = s.id
+            ORDER BY r.data_reserva, r.hora_inicio
+        `;
+        const resultado = await pool.query(sql);
+        
+        // Agrupa os dados por data para o calendário
+        const agrupado = resultado.rows.reduce((acc, curr) => {
+            const data = curr.data_reserva.toISOString().split('T')[0];
+            if (!acc[data]) acc[data] = [];
+            acc[data].push({
+                morador: curr.morador,
+                espaco: curr.espaco,
+                horario: `${curr.hora_inicio.substring(0,5)} - ${curr.hora_fim.substring(0,5)}`
+            });
+            return acc;
+        }, {});
+
+        res.json(agrupado);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ erro: 'Erro ao carregar calendário.' });
+    }
+});
+
+
+
+
+
 
 // Iniciar servidor
 app.listen(3000, () => {

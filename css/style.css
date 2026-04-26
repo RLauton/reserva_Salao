@@ -42,6 +42,21 @@ body {
     z-index: 5;
 }
 
+input[type="date"].form-control,
+input[type="time"].form-control {
+    font-family: 'Segoe UI', Arial, sans-serif !important;
+    font-size: 16px;
+    height: 45px; /* Altura idêntica ao seu select de moradores */
+    padding: 10px 15px;
+    background-color: #fff;
+}
+
+input[type="time"]:focus {
+    border-color: var(--primary-gold);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+}
+
+
 /* container de formulário e da tabela */
 .container {
   background: rgba(255, 255, 255, 0.95);
@@ -303,6 +318,38 @@ div.container {
   border-radius: 4px;
 }
 
+/* Estilização do Select de Moradores */
+#selectMorador {
+    width: 100%;
+    max-width: 100%; /* Removi o limite de 500px para alinhar com os inputs */
+    min-height: 45px;
+    font-family: 'Segoe UI', Arial, sans-serif; /* IGUAL AO BODY */
+    font-size: 16px;
+    padding: 12px 15px; /* IGUAL AO .form-control */
+    border: 1px solid #ccc; /* Cor padrão dos outros inputs */
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: #fff;
+    color: #333;
+    box-sizing: border-box;
+}
+
+/* Garante que ao clicar, ele brilhe em dourado como os outros */
+#selectMorador:focus {
+    border-color: var(--primary-gold);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+    outline: none;
+}
+
+
+/* Garante que o container do formulário comporte a largura */
+#formReserva {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+
 .hidden {
   display: none !important;
 }
@@ -354,12 +401,26 @@ form {
 }
 
 .form-control, .form-select {
-    padding: 6px 10px;
+    width: 100%;
+    padding: 12px 15px; /* Mesmo respiro dos outros campos */
+    margin: 8px 0;
+    display: inline-block;
     border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 13px;
-    height: auto;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-family: inherit; /* Herda a fonte do Body (Segoe UI/Arial) */
+    font-size: 16px;
+    color: #333;
+    transition: border-color 0.3s, box-shadow 0.3s;
 }
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-gold);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+    outline: none;
+}
+
+
 
 input,
 select,
@@ -443,7 +504,17 @@ button {
 }
 
 .btn-editar-mini { background-color: #2980b9 !important; }
-.btn-excluir-mini { background-color: #c0392b !important; }
+.btn-excluir-mini {
+    background-color: #c0392b !important;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
 
 .table td {
     padding: 5px 10px !important; 
@@ -552,6 +623,19 @@ button {
     padding: 12px 5px;
     font-size: 0.9em;
     white-space: nowrap; /* Impede que o texto quebre linha */
+}
+
+/* Scrollbar customizada para o seletor de salas */
+.cards-salas::-webkit-scrollbar {
+    height: 8px;
+}
+.cards-salas::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+.cards-salas::-webkit-scrollbar-thumb {
+    background: var(--primary-gold);
+    border-radius: 10px;
 }
 
 @keyframes fadeIn {

@@ -79,7 +79,7 @@ async function listarSalas() {
     } catch (e) { console.error("Erro ao listar salas:", e); }
 }
 
-// Verificar duplicidade ao digitar salao
+// Verifica duplicidade ao digitar salao
 document.getElementById('cod_salao').addEventListener('blur', async function() {
     const codigo = this.value.trim().toUpperCase();
     if (!codigo || salaEmEdicaoId) return; // Não valida se estiver editando uma sala existente
