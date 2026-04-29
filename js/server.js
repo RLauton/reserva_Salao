@@ -8,7 +8,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// Conexão com o PostgreSQL
+// Conexão ao PostgreSQL
 const pool = new Pool({
     user: 'postgres',
     host: 'localhost',
@@ -17,7 +17,7 @@ const pool = new Pool({
     port: 5432,
 });
 
-// Testa conexão inicial
+
 pool.connect((err, client, release) => {
     if (err) {
         return console.error('Erro ao conectar ao banco:', err.stack);
@@ -83,7 +83,7 @@ app.delete('/moradores/:id', async (req, res) => {
     }
 });
 
-// Cadastrar Sala
+// Cadastro de Salas
 app.post('/salas', async (req, res) => {
     let { cod_salao, nome_salao, cap_salao, bloq_salao, mot_bloq, resp_bloq } = req.body;
 
@@ -116,7 +116,7 @@ app.post('/salas', async (req, res) => {
         await client.query('ROLLBACK');
         console.error(err);
 
-        // Código 23505 é o erro de 'Unique Violation' no Postgres
+        // 23505 é o erro de 'Unique Violation' no Postgres
         if (err.code === '23505') {
             return res.status(400).json({ erro: "Este Código de Salão já está em uso. Escolha um código único." });
         }
@@ -149,7 +149,7 @@ app.get('/salas/verificar/:codigo', async (req, res) => {
     }
 });
 
-// Busca moradores ativos e salas liberadas
+// Buscar morador ativo e salas liberadas
 app.get('/dados-reserva', async (req, res) => {
     try {
         // const moradores = await pool.query('SELECT id, nome, bloco, numero_apartamento FROM moradores WHERE ativo = true ORDER BY nome');
@@ -166,7 +166,7 @@ app.post('/reservas', async (req, res) => {
     const { id_morador, id_sala, data_reserva, hora_inicio, hora_fim } = req.body;
 
     try {
-        // Verifica sala ocupada
+        // Ver sala ocupada
         const conflito = await pool.query(
             `SELECT * FROM reservas 
              WHERE id_sala = $1 AND data_reserva = $2 
@@ -250,17 +250,14 @@ app.put('/salas/:id', async (req, res) => {
     try {
         await client.query('BEGIN');
 
-        // Verifica o status atual da sala antes de atualizar
         const salaAtual = await client.query('SELECT bloq_salao FROM salas WHERE id = $1', [id]);
         const estavaBloqueada = salaAtual.rows[0].bloq_salao;
 
-        // Atualiza dados da sala
         await client.query(
             `UPDATE salas SET cod_salao=$1, nome_salao=$2, cap_salao=$3, bloq_salao=$4 WHERE id=$5`,
             [cod_salao, nome_salao, cap_salao, bloq_salao, id]
         );
 
-        
         if (!estavaBloqueada && bloq_salao === true) {
             await client.query(
                 `INSERT INTO bloqueio_salas (id_sala, motivo_bloqueio, responsavel_bloqueio) 
@@ -343,10 +340,6 @@ app.get('/reservas-calendario', async (req, res) => {
         res.status(500).json({ erro: 'Erro ao carregar calendário.' });
     }
 });
-
-
-
-
 
 
 // Iniciar servidor

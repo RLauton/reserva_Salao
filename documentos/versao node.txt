@@ -1,0 +1,6 @@
+$ node --version
+v16.13.1
+
+******   para atualizar 
+nvm install --lts
+

@@ -54,7 +54,7 @@ document.getElementById('formMorador').addEventListener('submit', async function
     }
 });
 
-//  FUNÇÕES DE APOIO E FORMATAÇÃO ---
+//  FUNÇÕES DE APOIO 
 
 function resetarFormulario() {
     moradorEmEdicaoId = null;
@@ -160,7 +160,7 @@ function prepararEdicao(morador) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// EXCLUSÃO COM DUPLA CONFIRMAÇÃO 
+// EXCLUSÃO 
 async function excluirMorador(id, nome) {
     // Primeira confirmação
     const primeiraConfirmacao = confirm(`Deseja realmente excluir o morador ${nome}?`);
@@ -184,8 +184,6 @@ async function excluirMorador(id, nome) {
         }
     }
 }
-
-// FUNÇÕES TÉCNICAS 
 
 function validarCPF(cpf) {
     cpf = cpf.replace(/\D/g, '');
