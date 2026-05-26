@@ -79,7 +79,7 @@ async function listarSalas() {
     } catch (e) { console.error("Erro ao listar salas:", e); }
 }
 
-// Verifica duplicidade ao digitar salao
+// Verifica duplicidade salao
 document.getElementById('cod_salao').addEventListener('blur', async function() {
     const codigo = this.value.trim().toUpperCase();
     if (!codigo || salaEmEdicaoId) return; // Não valida se estiver editando uma sala existente
@@ -134,7 +134,7 @@ document.getElementById('formSalao').addEventListener('submit', async function (
 
         if (response.ok) {
             alert(salaEmEdicaoId ? 'Dados atualizados com sucesso!' : 'Novo espaço cadastrado!');
-            // Reset completo após salvar
+            
             salaEmEdicaoId = null;
             this.reset();
             toggleBloqueio("false");

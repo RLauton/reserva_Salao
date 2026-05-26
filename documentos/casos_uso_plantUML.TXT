@@ -1,0 +1,52 @@
+@startuml
+title Diagrama de Casos de Uso - Sistema de Reserva de Salas
+
+actor Morador <<futuro>>
+actor Administrador
+
+rectangle "Sistema de Reserva de Salas" {
+  usecase "Consultar Espaços" as CE <<futuro>>
+  usecase "Visualizar Agenda" as VA2 <<futuro>> 
+  usecase "Fazer Reserva de Sala" as GR
+  usecase "Gerenciar Agenda" as GA
+  usecase "Gerenciar Moradores" as GM
+  usecase "Cadastrar Morador" as CM
+  usecase "Excluir Morador" as EM
+  usecase "Gerenciar Espaços" as GE
+  usecase "Cadastrar Espaço" as CEsp
+  usecase "Excluir Espaço" as EEsp
+  usecase "Confirmar Reserva" as CR
+  usecase "Exclui Reserva" as ER
+  usecase "Sair do Sistema" as SS
+  usecase "Gerenciar Reservas" as GR
+}
+
+Morador --> CE
+Morador --> VA2
+Morador --> SS
+
+Administrador --> SS
+Administrador --> GM
+Administrador --> GA
+GM --> CM : <<extend>>
+Administrador --> GE
+GE --> CEsp : <<extend>>
+GE --> EEsp
+GM --> EM : <<extend>>
+GR --> CR: <<extend>>
+GR --> ER: <<extend>>
+GA --> GR: <<extend>>
+
+Administrador --> GR
+
+note right of Morador
+Funcionalidade planejada para versão futura.
+end note
+
+skinparam usecase {
+  BackgroundColor<<futuro>> #DDDDDD
+  BorderColor<<futuro>> #999999
+  FontColor<<futuro>> #666666
+
+}
+@enduml

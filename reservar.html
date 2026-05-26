@@ -4,9 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <title>Nova Reserva - Velasquez & Dalí</title>
+    <title> autor: RicardoLauton - projeto Faculdade</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        * { font-family: 'Segoe UI', Arial, sans-serif !important; }
+        * {
+            font-family: 'Segoe UI', Arial, sans-serif !important;
+        }
 
         .cards-salas {
             display: flex;
@@ -118,11 +121,13 @@
             <div class="row-horarios">
                 <div class="col-horario">
                     <label>Início</label>
-                    <input type="time" id="hora_inicio" class="form-control" min="08:00" max="21:30" step="1800" list="horarios-permitidos" required>
+                    <input type="time" id="hora_inicio" class="form-control" min="08:00" max="21:30" step="1800"
+                        list="horarios-permitidos" required>
                 </div>
                 <div class="col-horario">
                     <label>Fim</label>
-                    <input type="time" id="hora_fim" class="form-control" min="08:30" max="22:00" step="1800" list="horarios-permitidos" required>
+                    <input type="time" id="hora_fim" class="form-control" min="08:30" max="22:00" step="1800"
+                        list="horarios-permitidos" required>
                 </div>
             </div>
 
@@ -159,8 +164,15 @@
             </datalist>
 
             <div class="acoes-form">
-                <button type="submit" class="btn-menu">Confirmar Reserva</button>
-                <button type="button" onclick="location.href='index.html'" class="btn-voltar">Voltar</button>
+
+                <button type="submit" class="btn-menu">
+                    Confirmar Reserva
+                </button>
+
+
+                <button type="button" class="btn-voltar" onclick="window.location.href='index.html'">
+                    Voltar ao Menu
+                </button>
             </div>
         </form>
     </div>
@@ -200,7 +212,7 @@
                     selectM.appendChild(option);
                 });
                 const listaS = document.getElementById('listaSalas');
-                listaS.innerHTML = ''; 
+                listaS.innerHTML = '';
                 salas.forEach(s => {
                     const card = document.createElement('div');
                     card.className = 'card-sala';
@@ -263,16 +275,14 @@
 
         document.getElementById('formReserva').onsubmit = async (e) => {
             e.preventDefault();
-            
+
             const hInicio = document.getElementById('hora_inicio').value;
             const hFim = document.getElementById('hora_fim').value;
 
-            // Validação de intervalo permitido (08:00 às 22:00)
             if (hInicio < "08:00" || hFim > "22:00") {
                 return alert("❌ O horário de funcionamento é das 08:00 às 22:00.");
             }
 
-            // Validação de Meia Hora (Minutos devem ser 00 ou 30)
             const validarMinutos = (h) => h.split(':')[1] === "00" || h.split(':')[1] === "30";
             if (!validarMinutos(hInicio) || !validarMinutos(hFim)) {
                 return alert("❌ Por favor, utilize apenas intervalos de 30 minutos (Ex: 09:00 ou 09:30).");
@@ -312,6 +322,22 @@
 
         document.getElementById('data_reserva').addEventListener('change', atualizarListaReservas);
         window.onload = carregarDados;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataSelecionada = urlParams.get('data');
+
+            if (dataSelecionada) {
+                const inputData = document.getElementById('data_reserva');
+                if (inputData) {
+                    inputData.value = dataSelecionada;
+                    console.log("Data preenchida automaticamente:", dataSelecionada);
+                }
+            }
+        });
+
     </script>
 </body>
+
 </html>

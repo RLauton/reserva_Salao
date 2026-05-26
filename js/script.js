@@ -8,7 +8,6 @@ document.getElementById('formMorador').addEventListener('submit', async function
     const nomeFinal = tratarNomeProprio(document.getElementById('nome').value);
     const cpfValor = document.getElementById('cpf').value;
 
-    //  Valida de CPF
     if (!validarCPF(cpfValor)) {
         alert("O CPF informado é inválido. Por favor, confira os números.");
         document.getElementById('cpf').focus();

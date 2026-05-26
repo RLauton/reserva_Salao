@@ -4,170 +4,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reserva de Sala - Velasquez & Dalí</title>
+    <title>Reserva de Sala - Velasquez & SalvadorDalí</title>
+    <title> autor: RicardoLauton - projeto Faculdade</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
     <div class="container">
         <div id="menu-section">
-            <h1>Reserva de Salas para Eventos</h1>
+            <h1>Gestão de Reservas de Areas Comuns</h1>
             <div class="nome-condominio">
                 Velasquez & Salvador Dalí
             </div>
-            
+
             <div class="menu-grid">
-                <button class="btn btn-resident" id="btnAbrirCadastro"><span class="icon">🏠</span>Moradores</button>
-                <button class="btn btn-space" id="btnAbrirSalas"><span class="icon">🪑</span> Espaços</button>
-                <button class="btn btn-reserve" onclick="window.location.href='reservar.html'">
-                    <span class="icon">🥳</span> Reservar
+                <!-- Moradores -->
+                <button class="btn btn-resident" id="btnAbrirCadastro">
+                    <!-- <span class="icon">🏠</span>Moradores -->
+                    <span class="icon"><img src="imagens/moradores.png" alt="Moradores"></span>
+                    <span class="label">Moradores</span>
                 </button>
-                <button class="btn btn-agenda" onclick="toggleView()"><span class="icon">📑</span> Agenda</button>
-                <button class="btn btn-exit" id="exitBtn"><span class="icon">🚪</span> Sair</button>
-            </div>
-        </div>
 
-        <div id="calendar-section" style="display: none;">
-            <div class="calendar-nav">
-                <button class="nav-btn" onclick="changeMonth(-1)">❮</button>
-                <h2 id="monthYearTitle" style="margin:0;"></h2>
-                <button class="nav-btn" onclick="changeMonth(1)">❯</button>
-            </div>
-            <div class="calendar-grid" id="calendarGrid"></div>
-            
-            <button onclick="toggleView()" style="margin-top:20px; cursor:pointer; background:none; border:none; text-decoration:underline; color: #666;">
-                Voltar ao Menu Principal
-            </button>
-        </div>
+                <!-- Espaços -->
+                <button class="btn btn-space" id="btnAbrirSalas">
+                    <!-- <span class="icon">🪑</span> Espaços -->
+                    <span class="icon"><img src="imagens/espacos.png" alt="Espaços"></span>
+                    <span class="label">Espaços</span>
+                </button>
 
-        <div class="modal-overlay" id="modalOverlay">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 id="modalDateTitle" style="margin:0; color:var(--primary-gold);"></h3>
-                    <span class="close-modal" onclick="closeModal()">&times;</span>
-                </div>
-                <div id="reservesList"></div>
-                
-                <button onclick="window.location.href='reservar.html'"
-                    style="width:100%; padding:12px; background:var(--primary-gold); color:white; border:none; border-radius:8px; cursor:pointer; margin-top:15px; font-weight:bold;">
-                    + Nova Reserva
+                <!-- Reservar -->
+                <button class="btn btn-reserve" onclick="window.location.href='reservar.html'">
+                    <!-- <span class="icon">🥳</span> Reservar -->
+                    <span class="icon"><img src="imagens/reservar2.png" alt="Reservar"></span>
+                    <span class="label">Reservar</span>
+                </button>
+
+                <!-- Agenda  -->
+                <button class="btn btn-agenda" onclick="window.location.href='agenda.html'">
+                    <!-- <span class="icon">📑</span> Agenda -->
+                    <span class="icon"><img src="imagens/agenda2.png" alt="Agenda"></span>
+                    <span class="label">Agenda</span>
+                </button>
+
+                <!-- Sair  -->
+                <button class="btn btn-exit" id="exitBtn">
+                    <!--<span class="icon">🚪</span> -->
+                    <span class="icon"><img src="imagens/sair.png" alt="Sair"></span>
+                    <!--<span class="label">Sair</span> -->
                 </button>
             </div>
         </div>
     </div>
 
     <script>
-        // Variáveis de Controle
-        let reservasDB = {}; 
-        let currentDate = new Date();
-
-        // 1. Buscar dados do servidor
-        async function buscarReservasDoBanco() {
-            try {
-                const res = await fetch('http://localhost:3000/reservas-calendario');
-                if (!res.ok) throw new Error("Erro ao buscar dados");
-                const dados = await res.json();
-                
-                reservasDB = dados;
-                renderCalendar(); 
-            } catch (e) {
-                console.error("Erro ao carregar reservas:", e);
-                // Fallback para não quebrar o calendário se o servidor estiver offline
-                reservasDB = {};
-                renderCalendar();
-            }
-        }
-
-        // 2. Alternar entre Menu e Agenda
-        function toggleView() {
-            const menu = document.getElementById('menu-section');
-            const cal = document.getElementById('calendar-section');
-            
-            if (cal.style.display === 'none') {
-                menu.style.display = 'none';
-                cal.style.display = 'block';
-                buscarReservasDoBanco();
-            } else {
-                cal.style.display = 'none';
-                menu.style.display = 'block';
-            }
-        }
-
-        // 3. Renderizar Calendário
-        function renderCalendar() {
-            const grid = document.getElementById('calendarGrid');
-            const title = document.getElementById('monthYearTitle');
-            grid.innerHTML = '';
-
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
-            const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-            title.innerText = `${monthNames[month]} ${year}`;
-
-            ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => {
-                grid.innerHTML += `<div class="day-name">${d}</div>`;
-            });
-
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-            for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="day empty"></div>`;
-
-            for (let i = 1; i <= daysInMonth; i++) {
-                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-                const reservasDoDia = reservasDB[dateKey];
-
-                const dayDiv = document.createElement('div');
-                dayDiv.className = `day ${reservasDoDia ? 'has-reserve' : ''}`;
-                dayDiv.innerHTML = `<span>${i}</span>${reservasDoDia ? '<div class="reserve-dot"></div>' : ''}`;
-
-                dayDiv.onclick = () => showReserves(dateKey, i, monthNames[month], year);
-                grid.appendChild(dayDiv);
-            }
-        }
-
-        // 4. Mostrar Reservas no Modal
-        function showReserves(key, day, monthName, year) {
-            document.getElementById('modalDateTitle').innerText = `${day} de ${monthName}`;
-            const list = document.getElementById('reservesList');
-            list.innerHTML = '';
-
-            const reservas = reservasDB[key];
-            if (reservas && reservas.length > 0) {
-                reservas.forEach(res => {
-                    list.innerHTML += `
-                    <div class="reserve-item" style="border-left: 4px solid var(--primary-gold); background: #f9f9f9; padding: 10px; margin-bottom: 8px; border-radius: 4px;">
-                        <strong style="color: #333;">${res.morador}</strong><br>
-                        <small style="color: #666;">📍 ${res.espaco} | ⏰ ${res.horario}</small>
-                    </div>`;
-                });
-            } else {
-                list.innerHTML = '<p style="color:#999; font-style:italic; text-align:center;">Nenhuma reserva para este dia.</p>';
-            }
-            document.getElementById('modalOverlay').style.display = 'flex';
-        }
-
-        function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
-        function changeMonth(offset) { currentDate.setMonth(currentDate.getMonth() + offset); renderCalendar(); }
-
-        // Botões de Navegação Lateral
         document.getElementById('btnAbrirCadastro').onclick = () => window.location.href = 'cad_morador_mod.html';
         document.getElementById('btnAbrirSalas').onclick = () => window.location.href = 'cad_salas_mod.html';
 
-        // Botão Sair
+        // Sair 
         document.getElementById('exitBtn').onclick = () => {
             if (confirm("Deseja realmente sair do sistema Velasquez & Salvador Dalí?")) {
+                //fechar a aba
                 window.close();
+
+                // Fallback 
                 setTimeout(() => {
                     document.body.innerHTML = `
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #1a1a1a; font-family: sans-serif; color: #d4af37; text-align: center;">
-                        <h1>Sessão Encerrada</h1>
-                        <p style="color: #fff;">Para sua segurança, feche esta aba.</p>
-                        <button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; background: #d4af37; border: none; border-radius: 5px; cursor: pointer;">Reabrir Sistema</button>
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #1a1a1a; font-family: 'Segoe UI', sans-serif; color: #d4af37; text-align: center;">
+                        <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Sessão Encerrada</h1>
+                        <p style="color: #fff; font-size: 1.2rem;">Para sua segurança, feche esta aba do navegador.</p>
+                        <button onclick="location.reload()" style="margin-top: 30px; padding: 12px 25px; background: #d4af37; color: #1a1a1a; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: transform 0.2s;">
+                            Reabrir Sistema
+                        </button>
                     </div>`;
                 }, 300);
             }
         };
     </script>
 </body>
+
 </html>

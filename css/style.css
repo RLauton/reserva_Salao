@@ -15,7 +15,7 @@ body {
   background-position: center;
   background-attachment: fixed;
   color: white;
- 
+
 }
 
 :root {
@@ -28,32 +28,35 @@ body {
 }
 
 .tabela-scroll-container {
-    max-height: 540px; /* Altura aproximada para 12 moradores */
-    overflow-y: auto;  
-    border: 1px solid #ddd;
-    position: relative;
+  max-height: 540px;
+  /* Altura aproximada para 12 moradores */
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  position: relative;
 }
 
 .table thead th {
-    position: sticky;
-    top: 0;
-    background-color: #212529; /* Mesma cor do table-dark */
-    color: white;
-    z-index: 5;
+  position: sticky;
+  top: 0;
+  background-color: #212529;
+  /* Mesma cor do table-dark */
+  color: white;
+  z-index: 5;
 }
 
 input[type="date"].form-control,
 input[type="time"].form-control {
-    font-family: 'Segoe UI', Arial, sans-serif !important;
-    font-size: 16px;
-    height: 45px; /* Altura idêntica ao seu select de moradores */
-    padding: 10px 15px;
-    background-color: #fff;
+  font-family: 'Segoe UI', Arial, sans-serif !important;
+  font-size: 16px;
+  height: 45px;
+  /* Altura idêntica ao seu select de moradores */
+  padding: 10px 15px;
+  background-color: #fff;
 }
 
 input[type="time"]:focus {
-    border-color: var(--primary-gold);
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+  border-color: var(--primary-gold);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
 }
 
 
@@ -74,65 +77,99 @@ input[type="time"]:focus {
 }
 
 .nome-condominio {
-    font-size: 2.2rem;             /* Tamanho grande */
-    color: #1b3b1e;                /* cor nome condominio */
-    font-weight: 800;
-    text-transform: uppercase;
-    text-align: center;
-    letter-spacing: 4px;           
-    margin-bottom: 30px;
-    text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.8);
-    font-family: 'Times New Roman', serif; 
+  font-size: 2.2rem;
+  /* Tamanho grande */
+  color: #1b3b1e;
+  /* cor nome condominio */
+  font-weight: 800;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 4px;
+  margin-bottom: 30px;
+  text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.8);
+  font-family: 'Times New Roman', serif;
 }
 
 .nome-condominio small {
-    font-size: 1.5rem;
-    color: white;
-    vertical-align: middle;
-    margin: 0 10px;
+  font-size: 1.5rem;
+  color: white;
+  vertical-align: middle;
+  margin: 0 10px;
 }
 
 /* Ajuste para celular */
 @media (max-width: 600px) {
-    .nome-condominio {
-        font-size: 1.8rem;
-    }
+  .nome-condominio {
+    font-size: 1.8rem;
+  }
 }
 
 /* Ajuste para a tabela  */
 div.container {
   max-width: 900px;
   overflow-x: auto;
-  
+
 }
 
 .mb-3 {
-    margin-bottom: 5px;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
 }
 
 /* MENU GRID */
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
+  gap: 10px;
 }
-
 
 .btn {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;   /* ícone ao lado do texto */
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 15px;
   font-weight: bold;
   border: none;
   border-radius: 20px;
   cursor: pointer;
   transition: all 0.3s;
   color: white;
+  box-sizing: border-box;
+  height: 130px; /* altura fixa */
+}
+
+.btn-content {
+  display: flex;
+  flex-direction: column; /* ícone em cima, texto embaixo */
+  align-items: center;
+  gap: 2px; /* controla a distância entre imagem e texto */
+}
+
+.menu-grid .btn .icon img {
+  width: 150px;   /* mantém o tamanho da imagem */
+  height: 150px;
+  object-fit: contain;
+  display: block;
+
+}
+
+.btn .label {
+  font-size: 1.6rem;          /* aumenta o tamanho da fonte */
+  font-weight: bold;          /* deixa mais marcante */
+  font-family: 'Segoe UI', Arial, sans-serif; /* mesma família usada no menu */
+  color: white;               /* mantém contraste com fundo */
+  text-transform: uppercase;  /* opcional: deixa em maiúsculas */
+  letter-spacing: 1px;        /* dá um espaçamento elegante */
+  margin-left: 10px;
+}
+
+
+.btn span {
+  line-height: 1; /* reduz altura da linha do texto */
+  margin-top: 2px; /* aproxima texto da imagem */
 }
 
 .btn:hover {
@@ -162,31 +199,32 @@ div.container {
 }
 
 .btn-voltar {
-    background-color :#e74c3c ;
-    margin-top: 20px;
-    max-width: 250px;
-    color: white;
-    border: none;
-    padding: 12px 25px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 16px;
-    transition: all 0.3s ease;
-    /* width: fit-content; Ocupa apenas o tamanho do texto */
-    /*min-width: 200px;*/
+  background-color: #e74c3c;
+  margin-top: 20px;
+  max-width: 250px;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  /* width: fit-content; Ocupa apenas o tamanho do texto */
+  /*min-width: 200px;*/
 }
 
 .btn-voltar:hover {
-    background-color: #5a6268 !important;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  background-color: #5a6268 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 
 .form-control {
   #nome {
-    text-transform: capitalize; /* Deixa a primeira letra maiúscula visualmente */
+    text-transform: capitalize;
+   
   }
 }
 
@@ -320,33 +358,37 @@ div.container {
 
 /* Estilização do Select de Moradores */
 #selectMorador {
-    width: 100%;
-    max-width: 100%; /* Removi o limite de 500px para alinhar com os inputs */
-    min-height: 45px;
-    font-family: 'Segoe UI', Arial, sans-serif; /* IGUAL AO BODY */
-    font-size: 16px;
-    padding: 12px 15px; /* IGUAL AO .form-control */
-    border: 1px solid #ccc; /* Cor padrão dos outros inputs */
-    border-radius: 5px;
-    cursor: pointer;
-    background-color: #fff;
-    color: #333;
-    box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  /* Removi o limite de 500px para alinhar com os inputs */
+  min-height: 45px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  /* IGUAL AO BODY */
+  font-size: 16px;
+  padding: 12px 15px;
+  /* IGUAL AO .form-control */
+  border: 1px solid #ccc;
+  /* Cor padrão dos outros inputs */
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #fff;
+  color: #333;
+  box-sizing: border-box;
 }
 
 /* Garante que ao clicar, ele brilhe em dourado como os outros */
 #selectMorador:focus {
-    border-color: var(--primary-gold);
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
-    outline: none;
+  border-color: var(--primary-gold);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+  outline: none;
 }
 
 
 /* Garante que o container do formulário comporte a largura */
 #formReserva {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 
@@ -356,23 +398,23 @@ div.container {
 
 /* Botões */
 .btn-menu {
-    display: block;
-    margin: 20px auto; 
-    padding: 12px 25px;
-    background: #333; 
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: background 0.3s;
-    width: fit-content; 
+  display: block;
+  margin: 20px auto;
+  padding: 12px 25px;
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.3s;
+  width: fit-content;
 }
 
 .btn-menu:hover {
-    transform: scale(1.05);
-    filter: brightness(1.1);
-    background: #555; 
+  transform: scale(1.05);
+  filter: brightness(1.1);
+  background: #555;
 }
 
 /* Títulos */
@@ -394,30 +436,32 @@ form {
 }
 
 .form-label {
-    font-weight: bold;
-    margin-bottom: 2px;
-    font-size: 12px
-
+  font-weight: bold;
+  margin-bottom: 2px;
+  font-size: 12px
 }
 
-.form-control, .form-select {
-    width: 100%;
-    padding: 12px 15px; 
-    margin: 8px 0;
-    display: inline-block;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-    font-family: inherit; /* Herda a fonte do Body (Segoe UI/Arial) */
-    font-size: 16px;
-    color: #333;
-    transition: border-color 0.3s, box-shadow 0.3s;
+.form-control,
+.form-select {
+  width: 100%;
+  padding: 12px 15px;
+  margin: 8px 0;
+  display: inline-block;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  box-sizing: border-box;
+  font-family: inherit;
+  /* Herda a fonte do Body (Segoe UI/Arial) */
+  font-size: 16px;
+  color: #333;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.form-control:focus, .form-select:focus {
-    border-color: var(--primary-gold);
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
-    outline: none;
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary-gold);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+  outline: none;
 }
 
 
@@ -439,206 +483,243 @@ button {
 
 /* Tabela */
 .table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
 }
 
-.table th, .table td {
-    padding: 12px;
-    border-bottom: 1px solid #ddd;
-    text-align: left;
+.table th,
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
 }
 
 #cpf {
-    /*max-width: 180px; */
-    letter-spacing: 1px; 
+  /*max-width: 180px; */
+  letter-spacing: 1px;
 }
 
 #telefone {
-    /* max-width: 200px;*/
+  /* max-width: 200px;*/
 
-    letter-spacing: 1px;
+  letter-spacing: 1px;
 }
 
 #email {
-    text-transform: lowercase; 
+  text-transform: lowercase;
 }
 
-#proprietario, #ativo {
-    max-width: 100px; 
-    padding: 6px;
-    cursor: pointer;
+#proprietario,
+#ativo {
+  max-width: 100px;
+  padding: 6px;
+  cursor: pointer;
 }
 
 .ajuste-selecao {
-    display: flex;
-    gap: 20px; 
+  display: flex;
+  gap: 20px;
 }
 
 
 /* mudar cor do placeholder*/
 ::placeholder {
-    color: #dadd0b; 
-    opacity: 1;      
-    font-style: italic; 
+  color: #dadd0b;
+  opacity: 1;
+  font-style: italic;
 }
 
 
 /* Excluir  */
-.btn-editar-mini, .btn-excluir-mini {
-    width: 70px !important;    
-    height: 24px !important;   
-    padding: 0 !important;      
-    font-size: 11px !important;
-    line-height: 24px !important; 
-    border-radius: 4px;
-    border: none;
-    color: white !important;
-    cursor: pointer;
-    font-weight: bold;
-    text-transform: uppercase;
-    display: inline-block;
-    text-align: center;
-    margin: 2px !important;   
+.btn-editar-mini,
+.btn-excluir-mini {
+  width: 70px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  line-height: 24px !important;
+  border-radius: 4px;
+  border: none;
+  color: white !important;
+  cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase;
+  display: inline-block;
+  text-align: center;
+  margin: 2px !important;
 }
 
-.btn-editar-mini { background-color: #2980b9 !important; }
+.btn-editar-mini {
+  background-color: #2980b9 !important;
+}
+
 .btn-excluir-mini {
-    background-color: #c0392b !important;
-    color: white;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 11px;
-    text-transform: uppercase;
-    font-weight: bold;
+  background-color: #c0392b !important;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: bold;
 }
 
 .table td {
-    padding: 5px 10px !important; 
-    vertical-align: middle;       
-    font-size: 13px;              
+  padding: 5px 10px !important;
+  vertical-align: middle;
+  font-size: 13px;
 }
 
 .table th {
-    padding: 8px 10px !important;
+  padding: 8px 10px !important;
 }
 
 .btn-excluir-mini:hover {
-    background-color: #e74c3c !important;
-    transform: scale(1.05);
+  background-color: #e74c3c !important;
+  transform: scale(1.05);
 }
 
 .acoes-form {
-    display: flex;
-    justify-content: center; 
-    gap: 15px;               
-    margin-top: 20px;
-    width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+  width: 100%;
 }
 
 .btn-menu {
-    margin: 0 !important;    
-    width: auto !important;  
-    padding: 10px 20px !important;
+  margin: 0 !important;
+  width: auto !important;
+  padding: 10px 20px !important;
 }
 
 .btn-voltar {
-    margin: 0 !important;    
-    width: auto !important;
-    padding: 10px 20px !important;
-    background-color: #c0392b; 
+  margin: 0 !important;
+  width: auto !important;
+  padding: 10px 20px !important;
+  background-color: #c0392b;
 }
 
 #nome {
-    text-transform: none !important; 
+  text-transform: none !important;
 }
 
 .text-center button {
-    margin: 0 4px; /* Espaçamento horizontal entre os botões da tabela */
-    min-width: 80px; /* Garante que os botões tenham tamanhos similares */
+  margin: 0 4px;
+  /* Espaçamento horizontal entre os botões da tabela */
+  min-width: 80px;
+  /* Garante que os botões tenham tamanhos similares */
 }
 
 
 #corpoTabelaMoradores td {
-    text-transform: none !important;
+  text-transform: none !important;
 }
 
 /* Overlay do Modal - Fundo escurecido */
 .modal-overlay {
-    display: none; /* Escondido por padrão */
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.85); /* Black piano com opacidade */
-    z-index: 1000;
-    justify-content: center;
-    align-items: center;
-    backdrop-filter: blur(5px); /* Efeito de desfoque ao fundo */
+  display: none;
+  /* Escondido por padrão */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  /* Black piano com opacidade */
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(5px);
+  /* Efeito de desfoque ao fundo */
 }
 
 /* Caixa do Modal */
 .modal-content {
-    background: #1a1a1a; /* Dark mode */
-    padding: 30px;
-    border-radius: 15px;
-    width: 90%;
-    max-width: 450px;
-    border: 1px solid var(--primary-gold); /* Borda dourada */
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    animation: fadeIn 0.3s ease;
-    max-width: 400px; /* Largura ideal para desktop e mobile */
+  background: #1a1a1a;
+  /* Dark mode */
+  padding: 30px;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 450px;
+  border: 1px solid var(--primary-gold);
+  /* Borda dourada */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: fadeIn 0.3s ease;
+  max-width: 400px;
+  /* Largura ideal para desktop e mobile */
 }
 
 .modal-content h3 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    text-align: center;
-    font-family: 'Playfair Display', serif;
-    letter-spacing: 1px;
+  margin-top: 0;
+  margin-bottom: 20px;
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  letter-spacing: 1px;
 }
 
 /* Botões dentro do modal para não ficarem grudados */
-.modal-content .btn-menu, 
+.modal-content .btn-menu,
 .modal-content .btn-voltar {
-    margin-top: 15px;
-    width: 100%; /* Botões de largura total no modal */
+  margin-top: 15px;
+  width: 100%;
+  /* Botões de largura total no modal */
 }
+
+/* Padronização para botões dentro de modais ou listas */
+.modal-content .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1rem;
+  padding: 12px;
+}
+
 
 /* Container dos botões no modal */
 .modal-acoes {
-    display: flex;
-    gap: 10px; /* Espaço entre os botões */
-    margin-top: 25px;
-    justify-content: space-between;
+  display: flex;
+  gap: 10px;
+  /* Espaço entre os botões */
+  margin-top: 25px;
+  justify-content: space-between;
 }
 
 
 .modal-acoes button {
-    flex: 1; 
-    padding: 12px 5px;
-    font-size: 0.9em;
-    white-space: nowrap; /* Impede que o texto quebre linha */
+  flex: 1;
+  padding: 12px 5px;
+  font-size: 0.9em;
+  white-space: nowrap;
+  /* Impede que o texto quebre linha */
 }
 
 
 .cards-salas::-webkit-scrollbar {
-    height: 8px;
+  height: 8px;
 }
+
 .cards-salas::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 10px;
+  background: #f1f1f1;
+  border-radius: 10px;
 }
+
 .cards-salas::-webkit-scrollbar-thumb {
-    background: var(--primary-gold);
-    border-radius: 10px;
+  background: var(--primary-gold);
+  border-radius: 10px;
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

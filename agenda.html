@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Eventos - Velasquez & SalvadorDalí</title>
+    <title> autor: RicardoLauton - projeto Faculdade</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container" style="max-width: 900px;">
+        <div id="calendar-section" style="display: block !important;">
+            <div class="nome-condominio">Agenda de Espaços</div>
+
+            <div class="calendar-nav">
+                <button class="nav-btn" onclick="changeMonth(-1)">❮</button>
+                <h2 id="monthYearTitle" style="margin:0; color: white;"></h2>
+                <button class="nav-btn" onclick="changeMonth(1)">❯</button>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- Preenchido via JavaScript -->
+            </div>
+
+            <div class="acoes-form">
+                <button type="button" class="btn-voltar" onclick="window.location.href='index.html'">
+                    Voltar ao Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal de Detalhes Reserva -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalDateTitle" style="margin:0; color:var(--primary-gold);"></h3>
+                    <span class="close-modal" onclick="closeModal()">&times;</span>
+                </div>
+
+                <div id="reservesList">
+                    <!-- reservas do dia -->
+                </div>
+
+                <!-- Botão Padronizado de Reserva -->
+                <div id="modalFooter">
+                    <!-- a -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let reservasDB = {};
+        let currentDate = new Date();
+
+        async function buscarReservasDoBanco() {
+            try {
+                const res = await fetch('http://localhost:3000/reservas-calendario');
+                if (!res.ok) throw new Error("Erro na rede");
+                reservasDB = await res.json();
+                renderCalendar();
+            } catch (e) {
+                console.error("Erro ao carregar dados:", e);
+                renderCalendar();
+            }
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const title = document.getElementById('monthYearTitle');
+
+            grid.innerHTML = '';
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+            title.innerText = `${monthNames[month]} ${year}`;
+
+            // Cabeçalho
+            ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => {
+                const div = document.createElement('div');
+                div.className = 'day-name';
+                div.innerText = d;
+                grid.appendChild(div);
+            });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                const div = document.createElement('div');
+                div.className = 'day empty';
+                grid.appendChild(div);
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const mesFormatado = String(month + 1).padStart(2, '0');
+                const diaFormatado = String(i).padStart(2, '0');
+                const dateKey = `${year}-${mesFormatado}-${diaFormatado}`;
+
+                const reservasDoDia = reservasDB[dateKey];
+
+                const dayDiv = document.createElement('div');
+                dayDiv.className = `day ${reservasDoDia ? 'has-reserve' : ''}`;
+                dayDiv.innerHTML = `<span>${i}</span>${reservasDoDia ? '<div class="reserve-dot"></div>' : ''}`;
+
+                dayDiv.onclick = () => showReserves(dateKey, i, monthNames[month]);
+                grid.appendChild(dayDiv);
+            }
+        }
+
+        function showReserves(key, day, monthName) {
+            document.getElementById('modalDateTitle').innerText = `${day} de ${monthName}`;
+            const list = document.getElementById('reservesList');
+            const footer = document.getElementById('modalFooter');
+
+            list.innerHTML = '';
+            const reservas = reservasDB[key];
+
+            if (reservas && reservas.length > 0) {
+                reservas.forEach(res => {
+                    list.innerHTML += `
+            <div class="reserve-item" style="display: flex; justify-content: space-between; align-items: center; text-align: left; background: #2a2a2a; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid #d4af37;">
+                <div style="flex: 1;">
+                    <strong style="color: #d4af37;">${res.morador}</strong><br>
+                    <span style="color: #eee; font-size: 0.9em;">📍 ${res.espaco} | ⏰ ${res.horario}</span>
+                </div>
+                <!-- Botão Excluir usando sua classe CSS .btn-excluir-mini -->
+                <button class="btn-excluir-mini" onclick="excluirReserva(${res.id})">
+                    Excluir
+                </button>
+            </div>`;
+                });
+            } else {
+                list.innerHTML = '<p style="color:#999; text-align:center; padding: 20px;">Não há reservas para esta data.</p>';
+            }
+
+            footer.innerHTML = `
+        <div class="acoes-form">
+            <button type="button" class="btn-menu" onclick="window.location.href='reservar.html?data=${key}'">
+                Reservar
+            </button>
+            <button type="button" class="btn-voltar" onclick="closeModal()">
+                Fechar
+            </button>
+        </div>
+    `;
+
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        // Função p exclusão
+        async function excluirReserva(id) {
+            if (confirm("Deseja realmente excluir esta reserva?")) {
+                try {
+                    const response = await fetch(`http://localhost:3000/reservas/${id}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        alert("Reserva excluída com sucesso!");
+                        closeModal();
+                        buscarReservasDoBanco(); // Atualiza o calendário
+                    } else {
+                        alert("Erro ao excluir reserva.");
+                    }
+                } catch (error) {
+                    console.error("Erro na exclusão:", error);
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        function changeMonth(offset) {
+            currentDate.setMonth(currentDate.getMonth() + offset);
+            renderCalendar();
+        }
+
+        window.onload = buscarReservasDoBanco;
+    </script>
+</body>
+
+</html>
